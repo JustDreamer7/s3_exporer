@@ -1,0 +1,20 @@
+[project]
+name = "s3-browser"
+version = "1.0.0"
+description = "S3 explorer for your s3 buckets"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "humanize==4.12.1",
+    "pyaml==25.1.0",
+    "streamlit==1.42.2",
+    "streamlit-extras==0.5.5",
+    "aiobotocore == 2.15.2",
+    "types-aiobotocore-s3 == 2.15.2",
+    "botocore == 1.35.36",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.0",
+]
