@@ -15,7 +15,7 @@ from app.styles import CSS_STYLES
 
 class S3Explorer:
     PREFIX = "root/"
-    SORT_OPTION = "алфавит"
+    SORT_OPTION = "alphabet"
 
     def __init__(self):
         self.__config = get_config()
@@ -58,7 +58,7 @@ class S3Explorer:
 
     def add_to_upload_list(self, path: str = ""):
         files_to_upload = st.file_uploader(
-            label="Выберите файлы для загрузки",
+            label="Select files to upload",
             accept_multiple_files=True,
             key=f"uploaded_file_{st.session_state.get('uploaded_file', 0)}",
         )
@@ -78,13 +78,13 @@ class S3Explorer:
         successful_results = [res.rsplit("/", 1) for res in results if not isinstance(res, Exception)]
         st.session_state["uploaded_file"] = uuid.uuid4()
         if len(successful_results) == len(self.file_to_upload.keys()) != 0:
-            st.success("Файл(ы) успешно загружен(ы)")
+            st.success("File(s) successfully uploaded")
         # st.rerun()
 
     async def delete_file(self, path: str):
         result = await self.s3_client.delete_object(bucket_name=self.bucket, object_key=path)
         if not result:
-            st.error("Не удалось удалить файл")
+            st.error("Failed to delete file")
         else:
             self.hide_selected_file()
             st.rerun()
@@ -92,7 +92,7 @@ class S3Explorer:
     async def download_file(self, path: str, name: str):
         bytes_data = await self.s3_client.get_object(bucket_name=self.bucket, object_key=path)
         if not bytes_data:
-            st.error("Не удалось скачать файл")
+            st.error("Failed to download file")
         self.__download_file(data=bytes_data, file_name=name)
 
     # @st.cache_data
@@ -141,13 +141,13 @@ class S3Explorer:
 
     async def display_tree_info(self, node: TreeNode):
         with st.sidebar:
-            st.write(f"### Файл: {node.name}")
-            st.write(f"**Путь:** *{node.get_full_path().removeprefix(self.PREFIX)}*")
-            st.write(f"**Ccылка:** `{node.metadata.url}`")
+            st.write(f"### File: {node.name}")
+            st.write(f"**Path:** *{node.get_full_path().removeprefix(self.PREFIX)}*")
+            st.write(f"**Link:** `{node.metadata.url}`")
 
-            if st.button("💾 Скачать файл"):
+            if st.button("💾 Download file"):
                 await self.download_file(node.get_full_path().removeprefix(self.PREFIX), node.name)
-            if st.button("🗑️ Удалить файл"):
+            if st.button("🗑️ Delete file"):
                 await self.delete_file(node.get_full_path().removeprefix(self.PREFIX))
 
     async def run(self):
@@ -163,15 +163,15 @@ class S3Explorer:
 
             col1, col2, _ = st.columns([2, 2, 3])
             with col1:
-                search_name = st.text_input("Поиск по имени файла", "", key="search_input")
+                search_name = st.text_input("Search by file name", "", key="search_input")
             with col2:
-                self.SORT_OPTION = st.selectbox(label="Сортировать по:", options=list(root.sorting_option.keys()))
+                self.SORT_OPTION = st.selectbox(label="Sort by:", options=list(root.sorting_option.keys()))
             with st.sidebar:
                 folder_path = st.session_state.get("selected_folder", "")
                 add_vertical_space(3)
-                upload_path = st.text_input("Путь для загрузки файла", value=folder_path)
+                upload_path = st.text_input("Path for file upload", value=folder_path)
                 self.add_to_upload_list(upload_path)
-                if st.button("📎 Загрузить файл"):
+                if st.button("📎 Upload file"):
                     await self.upload_files()
                 add_vertical_space(3)
 

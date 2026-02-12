@@ -17,13 +17,13 @@ class S3Hook:
                  verify: str | bool = False,
                  region_name: str = 'ru-1', logger: Any | None = print, **kwargs):
         """
-        Хук для работы с S3 хранилищем
-        :param aws_access_key_id: Ключ доступа до S3 хранилища.
-        :param aws_secret_access_key: Секретный ключ S3 хранилища
-        :param endpoint_url: Url host S3 хранилища
-        :param verify: Включена ли верификация SSL, если включена, то передать путь до сертификата.
-        :param region_name: Имя региона S3 bucket
-        :param logger: Функция для вывода логов, по умолчанию print
+        Hook for working with S3 storage
+        :param aws_access_key_id: Access key to S3 storage.
+        :param aws_secret_access_key: Secret key for S3 storage
+        :param endpoint_url: S3 storage host URL
+        :param verify: Whether SSL verification is enabled, if enabled, pass the path to the certificate.
+        :param region_name: S3 bucket region name
+        :param logger: Function for outputting logs, print by default
         """
         self.config = S3HookConfig(aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key,
                                    endpoint_url=endpoint_url, verify=verify, region_name=region_name)
@@ -33,13 +33,13 @@ class S3Hook:
     @asynccontextmanager
     async def get_client(self) -> AsyncIterator[S3Client]:
         async with self.session.create_client("s3", **asdict(self.config)) as client:
-            yield client  # А надо ли в каждом методе создавать клиента или все-таки передавать его, как параметр?
+            yield client  # Do I need to create a client in each method or pass it as a parameter?
 
     def check_status_code(self, response: dict) -> bool:
         """
 
-        :param response: Ответ от сервера
-        :return: True - код 200, False - код не 200
+        :param response: Server response
+        :return: True - status code 200, False - status code not 200
         """
         if 200 <= response['ResponseMetadata']['HTTPStatusCode'] < 300:
             return True
@@ -48,9 +48,9 @@ class S3Hook:
 
     async def bucket_list(self, only_names: bool = True, **kwargs) -> list[str | dict]:
         """
-        Вывести список информации о бакетах.
-        :param only_names: Выводить только имена бакетов.
-        :param kwargs: Доп. параметры в client.list_buckets
+        List bucket information.
+        :param only_names: Output only bucket names.
+        :param kwargs: Additional parameters for client.list_buckets
         :return:
         """
         async with self.get_client() as client:
@@ -62,11 +62,11 @@ class S3Hook:
 
     async def create_bucket(self, bucket_name: str, acl: str = 'public-read', **kwargs) -> str | bool:
         """
-        Cоздание бакета в хранилище
-        :param bucket_name: Название бакета
-        :param acl: Права доступа для бакета
-        :param kwargs: Доп. параметры в client.create_bucket
-        :return: Ссылка на бакет, если он был создан или False если нет
+        Create a bucket in storage
+        :param bucket_name: Bucket name
+        :param acl: Access rights for the bucket
+        :param kwargs: Additional parameters for client.create_bucket
+        :return: Bucket link if it was created or False if not
         """
         async with self.get_client() as client:
             client: S3Client
@@ -79,9 +79,9 @@ class S3Hook:
 
     async def delete_bucket(self, bucket_name: str) -> bool:
         """
-        Удаление бакета из хранилища
-        :param bucket_name: Название бакета
-        :return: True - удален, False - не удален
+        Delete bucket from storage
+        :param bucket_name: Bucket name
+        :return: True - deleted, False - not deleted
         """
         async with self.get_client() as client:
             client: S3Client
@@ -94,8 +94,8 @@ class S3Hook:
 
     async def is_bucket_exist(self, bucket_name: str) -> bool:
         """
-        Проверка на наличие бакета в хранилище
-        :param bucket_name: Название бакета
+        Check for bucket existence in storage
+        :param bucket_name: Bucket name
         :return:
         """
         async with self.get_client() as client:
@@ -110,13 +110,13 @@ class S3Hook:
     async def get_object(self, bucket_name: str, object_key: str, save_to_file: str | None = None,
                          **kwargs) -> bytes | bool:
         """
-        Получить файл из хранилища
-        :param bucket_name: Название бакета
-        :param object_key: Путь до файла на хранилище
-        :param save_to_file: Если нужно сохранить файл на компьютере - передайте путь к файлу
-        :param kwargs: Доп. параметры в client.get_object
-        :return: bytes - Если не нужно было сохранять файл на компьютере, True - если нужно было сохранять,
-         False - если произошли ошибки при получении
+        Get file from storage
+        :param bucket_name: Bucket name
+        :param object_key: Path to file in storage
+        :param save_to_file: If you need to save the file to computer - pass the file path
+        :param kwargs: Additional parameters for client.get_object
+        :return: bytes - If no need to save file to computer, True - if needed to save,
+         False - if errors occurred during retrieval
         """
         async with self.get_client() as client:
             client: S3Client
@@ -140,14 +140,14 @@ class S3Hook:
                             content: bytes | None = None,
                             acl: str | None = 'public-read', **kwargs) -> str | bool:
         """
-        Загрузить файл на S3 хранилище
-        :param bucket_name: Название бакета
-        :param object_key: Путь до файла на хранилище
-        :param path_to_content: Если нужно загрузить файл с компьютера - передайте путь до файла
-        :param content: Информация загружаемая на хранилище. Используется если path_to_content=None
-        :param acl: Права доступа к файлу
-        :param kwargs: Доп. параметры в client.put_object
-        :return: Ссылка на файл, если он был создан или False если нет
+        Upload file to S3 storage
+        :param bucket_name: Bucket name
+        :param object_key: Path to file in storage
+        :param path_to_content: If you need to upload file from computer - pass the file path
+        :param content: Information to upload to storage. Used if path_to_content=None
+        :param acl: File access rights
+        :param kwargs: Additional parameters for client.put_object
+        :return: File link if it was created or False if not
         """
         request = {
                       'Bucket': bucket_name,
@@ -172,14 +172,14 @@ class S3Hook:
                           old_bucket_name: str, old_object_key: str,
                           acl: str | None = 'public-read', **kwargs) -> str | bool:
         """
-        Загрузить файл на S3 хранилище
-        :param new_bucket_name: Название бакета
-        :param new_object_key: Путь до файла на хранилище
-        :param old_bucket_name: Название старого бакета
-        :param old_object_key: Старый путь до файла на хранилище
-        :param acl: Права доступа к файлу
-        :param kwargs: Доп. параметры в client.put_object
-        :return: Ссылка на файл, если он был создан или False если нет
+        Copy file in S3 storage
+        :param new_bucket_name: New bucket name
+        :param new_object_key: Path to file in storage
+        :param old_bucket_name: Old bucket name
+        :param old_object_key: Old path to file in storage
+        :param acl: File access rights
+        :param kwargs: Additional parameters for client.put_object
+        :return: File link if it was created or False if not
         """
         request = {
                       'Bucket': new_bucket_name,
@@ -206,11 +206,11 @@ class S3Hook:
 
     async def delete_object(self, bucket_name: str, object_key: str, **kwargs) -> bool:
         """
-        Удалить объект с S3 хранилища
-        :param bucket_name: Название бакета
-        :param object_key: Путь до файла на хранилище
-        :param kwargs: Доп. параметры в client.delete_object
-        :return: True - файл удален, False - произошли ошибки при удалении
+        Delete object from S3 storage
+        :param bucket_name: Bucket name
+        :param object_key: Path to file in storage
+        :param kwargs: Additional parameters for client.delete_object
+        :return: True - file deleted, False - errors occurred during deletion
         """
         async with self.get_client() as client:
             client: S3Client
@@ -227,11 +227,11 @@ class S3Hook:
 
     async def delete_bucket_objects(self, bucket_name: str, prefix: str = '', **kwargs) -> bool:
         """
-        Удалить несколько файлов с S3 хранилища
-        :param bucket_name: Название бакета
-        :param prefix: Префикс ключа до объекта хранилища
-        :param kwargs: Доп. параметры в client.list_objects
-        :return: True - файлы удалены, False - произошли ошибки при удалении
+        Delete multiple files from S3 storage
+        :param bucket_name: Bucket name
+        :param prefix: Prefix for object key in storage
+        :param kwargs: Additional parameters for client.list_objects
+        :return: True - files deleted, False - errors occurred during deletion
         """
         async with self.get_client() as client:
             try:
@@ -249,13 +249,13 @@ class S3Hook:
     async def get_bucket_objects(self, bucket_name: str, prefix: str = '', max_keys: int = 1000,
                                  last_modified_date_from: dt.date | None = None, **kwargs) -> list[Any] | bool:
         """
-        Получить содержимое нескольких файлов из S3 хранилища
-        :param bucket_name: Название бакета
-        :param prefix: Префикс ключа до объекта хранилища
-        :param max_keys: Максимальное кол-во файлов для получения
-        :param last_modified_date_from: Фильтр по дате модификации файла
-        :param kwargs: Доп. параметры в client.list_objects
-        :return: list[str] - контент объектов бакета, False - произошли ошибки при получении
+        Get content of multiple files from S3 storage
+        :param bucket_name: Bucket name
+        :param prefix: Prefix for object key in storage
+        :param max_keys: Maximum number of files to retrieve
+        :param last_modified_date_from: Filter by file modification date
+        :param kwargs: Additional parameters for client.list_objects
+        :return: list[str] - bucket objects content, False - errors occurred during retrieval
         """
         async with self.get_client() as client:
             client: S3Client
@@ -277,12 +277,12 @@ class S3Hook:
     async def get_bucket_object_keys(self, bucket_name: str, prefix: str = '',
                                      max_keys: int = 1000, **kwargs) -> list[str] | bool:
         """
-        Получить названия нескольких файлов из S3 хранилища
-        :param bucket_name: Название бакета
-        :param prefix: Префикс ключа до объекта хранилища
-        :param max_keys: Максимальное кол-во файлов для получения
-        :param kwargs: Доп. параметры в client.list_objects
-        :return: list[str] - названия объектов бакета, False - произошли ошибки при получении
+        Get names of multiple files from S3 storage
+        :param bucket_name: Bucket name
+        :param prefix: Prefix for object key in storage
+        :param max_keys: Maximum number of files to retrieve
+        :param kwargs: Additional parameters for client.list_objects
+        :return: list[str] - bucket object names, False - errors occurred during retrieval
         """
         async with self.get_client() as client:
             client: S3Client
@@ -297,12 +297,12 @@ class S3Hook:
     async def get_bucket_objects_meta(self, bucket_name: str, prefix: str = '',
                                       max_keys: int = 1000, **kwargs) -> list[S3ObjMeta] | bool:
         """
-        Получить мета информацию о нескольких файлах из S3 хранилища
-        :param bucket_name: Название бакета
-        :param prefix: Префикс ключа до объекта хранилища
-        :param max_keys: Максимальное кол-во файлов для получения
-        :param kwargs: Доп. параметры в client.list_objects
-        :return: list[str] - названия объектов бакета, False - произошли ошибки при получении
+        Get metadata about multiple files from S3 storage
+        :param bucket_name: Bucket name
+        :param prefix: Prefix for object key in storage
+        :param max_keys: Maximum number of files to retrieve
+        :param kwargs: Additional parameters for client.list_objects
+        :return: list[S3ObjMeta] - bucket object names, False - errors occurred during retrieval
         """
         async with self.get_client() as client:
             client: S3Client
@@ -318,13 +318,13 @@ class S3Hook:
     async def update_object_metadata(self, bucket_name: str, object_key: str, md: dict,
                                      acl: str | None = 'public-read', **kwargs) -> str | bool:
         """
-        Обновить мета информацию о файле в S3 хранилище
-        :param bucket_name: Название бакета
-        :param object_key: Путь до файла на хранилище
-        :param md: Словарь метаданных
-        :param acl: Права доступа к файлу
-        :param kwargs: Доп. параметры в client.head_object
-        :return: Ссылка на файл, если он был создан или False если нет
+        Update metadata about file in S3 storage
+        :param bucket_name: Bucket name
+        :param object_key: Path to file in storage
+        :param md: Metadata dictionary
+        :param acl: File access rights
+        :param kwargs: Additional parameters for client.head_object
+        :return: File link if it was created or False if not
         """
         request = {
                       'Bucket': bucket_name,
@@ -356,11 +356,11 @@ class S3Hook:
 
     async def get_object_metadata(self, bucket_name: str, object_key: str, **kwargs) -> S3ObjMeta | bool:
         """
-        Получить мета информацию о файле из S3 хранилища
-        :param bucket_name: Название бакета
-        :param object_key: Путь до файла на хранилище
-        :param kwargs: Доп. параметры в client.head_object
-        :return: Ссылка на файл, если он был создан или False если нет
+        Get metadata about file from S3 storage
+        :param bucket_name: Bucket name
+        :param object_key: Path to file in storage
+        :param kwargs: Additional parameters for client.head_object
+        :return: File link if it was created or False if not
         """
         try:
             async with self.get_client() as client:
@@ -381,10 +381,10 @@ class S3Hook:
 
     async def get_bucket_cors(self, bucket_name: str):
         """
-        Получить CORS о бакете в S3 хранилище
-        :param bucket_name: Название бакета
+        Get CORS for bucket in S3 storage
+        :param bucket_name: Bucket name
 
-        :return: Ссылка на файл, если он был создан или False если нет
+        :return: File link if it was created or False if not
         """
         try:
             async with self.get_client() as client:

@@ -50,11 +50,11 @@ class TreeNode:
     @property
     def sorting_option(self):
         return {
-            'алфавит': partial(self.sort_children, "alphabet"),
-            'последнее изменение(возрастание)': partial(self.sort_children, "date", False),
-            'последнее изменение(убывание)': partial(self.sort_children, "date", True),
-            'размер файла(возрастание)': partial(self.sort_children, "size", False),
-            'размер файла(убывание)': partial(self.sort_children, "size", True),
+            'alphabet': partial(self.sort_children, "alphabet"),
+            'last modified (ascending)': partial(self.sort_children, "date", False),
+            'last modified (descending)': partial(self.sort_children, "date", True),
+            'file size (ascending)': partial(self.sort_children, "size", False),
+            'file size (descending)': partial(self.sort_children, "size", True),
         }
 
     def get_full_path(self):
